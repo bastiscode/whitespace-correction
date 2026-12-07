@@ -12,7 +12,7 @@ from tqdm import tqdm
 
 from whitespace_correction import text, utils
 from whitespace_correction.model import EncoderDecoderWithHead, model_from_config
-from whitespace_correction.tokenization import ByteTokenizer, CharTokenizer, Tokenizer
+from whitespace_correction.tokenization import UNK, ByteTokenizer, CharTokenizer, Tokenizer
 
 ModelInfo = collections.namedtuple("ModelInfo", ["name", "description", "tags"])
 
@@ -42,6 +42,17 @@ class _Item:
     # (context_start, window_start, window_end, context_end) in characters
     window: tuple[int, int, int, int]
     token_ids: list[int]
+
+
+def _fix_char_special_tokens(cfg: dict[str, Any]) -> None:
+    # the pretrained char models were trained with <unk> as the first special
+    # token (text-correction-utils < 0.2), but some of their configs do not list
+    # it, and dtpu >= 0.2 appends it after the configured tokens instead, which
+    # shifts the ids of <bos> and <eos>; put it first again
+    for key in ["input_tokenizer", "output_tokenizer"]:
+        if key in cfg and cfg[key]["tokenize"]["type"] == "character":
+            special = cfg[key]["special"]
+            special["tokens"] = list(dict.fromkeys([UNK, *special["tokens"]]))
 
 
 class WhitespaceCorrector:
@@ -154,6 +165,8 @@ class WhitespaceCorrector:
     ) -> "WhitespaceCorrector":
         info = utils.load_config(os.path.join(experiment_dir, "info.yaml"))
         cfg = utils.load_config(os.path.join(experiment_dir, info["config_name"]))
+        if pretrained:
+            _fix_char_special_tokens(cfg)
         input_tokenizer = Tokenizer.from_config(cfg["input_tokenizer"])
         output_tokenizer = Tokenizer.from_config(cfg["output_tokenizer"]) \
             if "output_tokenizer" in cfg else None
