@@ -53,6 +53,19 @@ def parse_args() -> argparse.Namespace:
         action="store_true",
         help="Start an interactive session where your command line input is processed"
     )
+    input_group.add_argument(
+        "-l",
+        "--list",
+        action="store_true",
+        help="List all available models with short descriptions"
+    )
+    input_group.add_argument(
+        "--server",
+        type=str,
+        default=None,
+        help="Path to a yaml config file to run a whitespace correction server, the models, devices and batch "
+        "sizes are taken from the config, not from the command line"
+    )
     parser.add_argument(
         "-o",
         "--out-path",
@@ -93,12 +106,6 @@ def parse_args() -> argparse.Namespace:
         "needed within a batch of sequences)"
     )
     parser.add_argument(
-        "-l",
-        "--list",
-        action="store_true",
-        help="List all available models with short descriptions"
-    )
-    parser.add_argument(
         "--precision",
         choices=["auto", "fp32", "fp16", "bfp16"],
         default="auto",
@@ -109,7 +116,8 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument(
         "-v",
         "--version",
-        action="store_true",
+        action="version",
+        version=version.__version__,
         help="Print the version of the whitespace correction library"
     )
     parser.add_argument(
@@ -128,12 +136,6 @@ def parse_args() -> argparse.Namespace:
         type=str,
         default=None,
         help="Directory the downloaded model will be extracted to"
-    )
-    parser.add_argument(
-        "--server",
-        type=str,
-        default=None,
-        help="Path to a yaml config file to run a whitespace correction server"
     )
     parser.add_argument(
         "--report",
@@ -189,10 +191,7 @@ def _report(
 
 
 def run(args: argparse.Namespace) -> None:
-    if args.version:
-        print(version.__version__)
-        return
-    elif args.list:
+    if args.list:
         print(utils.generate_table(
             headers=["Model", "Description", "Tags"],
             data=[
