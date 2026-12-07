@@ -1,6 +1,6 @@
 [project]
 name = "whitespace_correction"
-version = "0.2.3"
+version = "0.3.0"
 description = "Correct missing or spurious whitespaces in text."
 authors = [{ name = "Sebastian Walter", email = "swalter@cs.uni-freiburg.de" }]
 readme = "README.md"
@@ -17,7 +17,16 @@ classifiers = [
   "Topic :: Utilities",
 ]
 
-dependencies = ["dtpu==0.2.4", "transformers>=5.0"]
+dependencies = [
+  "torch>=2.0",
+  "numpy>=1.21",
+  "regex>=2022.1.18",
+  "pyyaml>=6.0",
+  "tqdm>=4.60",
+]
+
+[project.optional-dependencies]
+server = ["flask>=2.2"]
 
 [project.scripts]
 "wsc" = "whitespace_correction.api.cli:main"
@@ -25,9 +34,6 @@ dependencies = ["dtpu==0.2.4", "transformers>=5.0"]
 [project.urls]
 Github = "https://github.com/ad-freiburg/whitespace-correction"
 Website = "https://whitespace-correction.cs.uni-freiburg.de"
-
-[tool.distutils.bdist_wheel]
-universal = true
 
 [build-system]
 requires = ["setuptools"]
