@@ -2,8 +2,9 @@ import collections
 import math
 import os
 import pprint
+from collections.abc import Iterable, Iterator
 from dataclasses import dataclass
-from typing import Any, Iterable, Iterator, TextIO
+from typing import Any, TextIO
 
 import numpy as np
 import torch
