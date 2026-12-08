@@ -1,3 +1,0 @@
-[submodule "third_party/text-utils"]
-	path = third_party/text-utils
-	url = https://github.com/ad-freiburg/text-utils
