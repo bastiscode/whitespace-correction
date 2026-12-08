@@ -4,3 +4,6 @@ __pycache__
 third_party
 dist
 experiments
+**/.download
+**/.cache
+**/*.egg-info

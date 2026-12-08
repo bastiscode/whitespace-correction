@@ -21,6 +21,8 @@ git clone git@github.com:ad-freiburg/whitespace-correction.git
 cd whitespace-correction
 pip install .
 
+# or with the tested versions of all dependencies
+pip install -c constraints.txt .
 ```
 
 ### Usage
@@ -203,11 +205,7 @@ You can also run this project using docker. Build the image using
 
 `docker build -t whitespace-correction .`
 
-If you have an older GPU build the image using
-
-`docker build -t whitespace-correction -f Dockerfile.old .`
-
-By default, the entrypoint is set to the `wsc` command, 
+By default, the entrypoint is set to the `wsc` command,
 so you can use the Docker setup like described [here](#from-command-line) earlier.
 
 You can mount /wsc/cache and /wsc/download to volumes on your machine, such that
@@ -215,24 +213,21 @@ you do not need to download the models every time.
 
 ```bash
 # correct text
-docker run whitespace-correction -c "correctthisplease"
+docker run whitespace-correction -p "correctthisplease"
 
 # correct file
-docker run whitespace-correction -f path/to/file.txt
+docker run -v $(pwd):/data whitespace-correction -f /data/path/to/file.txt
 
 # start a server
-docker run whitespace-correction --server path/to/config.yaml
+docker run -p 40000:40000 -v $(pwd):/data whitespace-correction --server /data/path/to/config.yaml
 
 # with volumes
 docker run -v $(pwd)/.cache:/wsc/cache -v $(pwd)/.download:/wsc/download \
-  whitespace-correction -c "correctthisplease"
+  whitespace-correction -p "correctthisplease"
 
-# optional parameters recommended when using a GPU:
-# --gpus all --ipc=host --ulimit memlock=-1 --ulimit stack=67108864
-
-Note
-----
-Make sure you have docker version >= 19.03, a nvidia driver
-and the nvidia container toolkit installed (see https://github.com/NVIDIA/nvidia-docker)
-if you want to run the container with GPU support.
+# with a GPU
+docker run --gpus all whitespace-correction -p "correctthisplease"
 ```
+
+To run the container with a GPU you need an nvidia driver and the
+[nvidia container toolkit](https://github.com/NVIDIA/nvidia-container-toolkit).
